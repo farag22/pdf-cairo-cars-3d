@@ -29,7 +29,7 @@ canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 #healthwrap{width:132px;height:8px;background:rgba(255,255,255,.16);border-radius:6px;overflow:hidden}
 #health{height:100%;width:100%;background:linear-gradient(90deg,#57c85a,#e3b81f 60%,#e0483a);transition:width .18s}
 #minimap{margin-top:46px;width:104px;height:104px;border-radius:50%;border:2px solid rgba(246,194,28,.55);background:rgba(10,12,18,.82);box-shadow:0 8px 22px rgba(0,0,0,.5)}
-#mission{position:absolute;left:10px;right:10px;top:calc(104px + env(safe-area-inset-top));padding:6px 12px;text-align:center;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mission{position:absolute;left:50%;transform:translateX(-50%);width:min(420px,92vw);top:calc(104px + env(safe-area-inset-top));padding:6px 12px;text-align:center;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mission b{color:#f6c21c}
 #mission .sub{display:none}
 #timer{padding:6px 14px;font-size:15px;font-weight:800;min-width:74px;text-align:center}
@@ -272,6 +272,7 @@ const TEX = {
   ]
 };
 const BUILD_COLORS = ['#c9b79a','#b9a58a','#d8cbb4','#a89a86','#cbb08f','#b3b7b0','#c6a58c'];
+function flipTex(t){const c=t.clone();c.needsUpdate=true;c.wrapS=THREE.RepeatWrapping;c.repeat.x=-1;c.offset.x=1;return c;}
 const matAsphalt = new THREE.MeshLambertMaterial({map:TEX.asphalt});
 const matWhite   = new THREE.MeshBasicMaterial({color:0xf2f0e6});
 const matKerb    = mat('#d9d3c4');
@@ -342,9 +343,9 @@ function fillSegment(seg){
   // billboards
   if(Math.random()<.65){
     const side = Math.random()<.5?-1:1;
-    const ad = pick(TEX.ads);
+    const ad = flipTex(pick(TEX.ads));
     const bw = 9, bh = 4.5;
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(bw,bh), new THREE.MeshBasicMaterial({map:ad}));
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(bw,bh), new THREE.MeshBasicMaterial({map:ad, side:THREE.DoubleSide}));
     b.position.set(side*(ROAD_W/2+SIDEWALK+1.6), 7.4, rand(-half+8,half-8));
     b.rotation.y = side>0?-Math.PI/2.4:Math.PI/2.4;
     seg.add(b);
@@ -356,8 +357,8 @@ function fillSegment(seg){
   // shop fronts (ground floor signs)
   for(const side of [-1,1]){
     if(Math.random()<.6){
-      const ad = pick(TEX.ads);
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(6,1.7), new THREE.MeshBasicMaterial({map:ad}));
+      const ad = flipTex(pick(TEX.ads));
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(6,1.7), new THREE.MeshBasicMaterial({map:ad, side:THREE.DoubleSide}));
       s.position.set(side*(ROAD_W/2+SIDEWALK+2.2), 2.4, rand(-half+6,half-6));
       s.rotation.y = side>0?-Math.PI/2:Math.PI/2;
       seg.add(s);
